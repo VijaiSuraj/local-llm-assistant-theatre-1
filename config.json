@@ -1,0 +1,79 @@
+{
+  "project": {
+    "name": "local-llm-assistant",
+    "phase": 1
+  },
+  "model": {
+    "runtime": "ollama",
+    "name": "llama3.1:8b-instruct-q4_K_M",
+    "fallback_runtime": "llama.cpp",
+    "context_window": 8192,
+    "temperature": 0.3
+  },
+  "embeddings": {
+    "provider": "ollama",
+    "model": "nomic-embed-text"
+  },
+  "memory": {
+    "short_term": {
+      "type": "in_process",
+      "max_turns": 20
+    },
+    "long_term": {
+      "type": "sqlite",
+      "path": "./data/memory/long_term.db"
+    }
+  },
+  "rag": {
+    "vector_store": "chroma",
+    "vector_store_path": "./data/vectorstore",
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "top_k": 5,
+    "corpora": [
+      "./",
+      "./docs"
+    ]
+  },
+  "tools": {
+    "allowlist": [
+      "filesystem",
+      "git"
+    ],
+    "filesystem": {
+      "root": "./",
+      "allow_write": true
+    }
+  },
+  "mcp": {
+    "enabled": true,
+    "registry_path": "./mcp/registry.json",
+    "servers": [
+      {
+        "name": "filesystem",
+        "command": "mcp-server-filesystem",
+        "args": ["./"]
+      },
+      {
+        "name": "git",
+        "command": "mcp-server-git",
+        "args": ["--repository", "./"]
+      },
+      {
+        "name": "fetch",
+        "command": "mcp-server-fetch",
+        "args": []
+      }
+    ]
+  },
+  "logging": {
+    "level": "info",
+    "path": "./logs/assistant.log"
+  },
+  "phase_flags": {
+    "phase2_local_indexing": false,
+    "phase2_multi_agent": false,
+    "phase3_dedicated_workstation": false,
+    "phase4_multi_gpu": false
+  }
+}

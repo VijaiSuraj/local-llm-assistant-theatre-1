@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Local LLM Assistant Architecture (with MCP)</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f7f7f5; margin:0; padding:24px; color:#222; }
+  .layer { display:flex; gap:14px; margin-bottom:14px; align-items:stretch; }
+  .rail { width:150px; flex-shrink:0; border-radius:8px; padding:10px; font-weight:600; font-size:13px; display:flex; align-items:center; }
+  .content { flex:1; border-radius:8px; padding:12px; display:flex; gap:10px; flex-wrap:wrap; }
+  .box { background:#fff; border-radius:6px; padding:8px 10px; font-size:12px; min-width:120px; flex:1; }
+  .box h4 { margin:0 0 4px; font-size:13px; }
+  .box ul { margin:4px 0 0 14px; padding:0; }
+  .box li { margin-bottom:2px; }
+  .sub { font-size:11px; color:#555; }
+  .new { outline: 2px dashed #c0392b; }
+  .newtag { display:inline-block; background:#c0392b; color:#fff; font-size:10px; padding:1px 6px; border-radius:10px; margin-left:6px; }
+  .l1 { background:#eef1fb; } .l1 .rail{background:#1a2b6b; color:#fff;}
+  .l2 { background:#eaf1fc; } .l2 .rail{background:#dbe8fb; color:#1a2b6b;}
+  .l3 { background:#eef7ea; } .l3 .rail{background:#dff2d8; color:#1a5b1a;}
+  .l4 { background:#f2edfa; } .l4 .rail{background:#e6dbf7; color:#4b1a8f;}
+  .l5 { background:#eaf1fc; } .l5 .rail{background:#dbe8fb; color:#1a2b6b;}
+  .l6 { background:#eaf1fc; } .l6 .rail{background:#dbe8fb; color:#1a2b6b;}
+  .l7 { background:#fdf6e0; } .l7 .rail{background:#fbe9b0; color:#7a5a00;}
+  .l8 { background:#f0f0ee; } .l8 .rail{background:#dedcd6; color:#333;}
+  h1 { font-size:20px; }
+  .legend { font-size:12px; margin-top:16px; color:#555; }
+</style>
+</head>
+<body>
+<h1>Personal local LLM assistant — architecture (MCP layer added)</h1>
+
+<div class="layer l1">
+  <div class="rail">1. CLIENT / FRONTENDS</div>
+  <div class="content">
+    <div class="box">Chat UI (Web/Desktop)</div>
+    <div class="box">VS Code Extension</div>
+    <div class="box">CLI</div>
+    <div class="box">Mobile/Tablet (Future)</div>
+    <div class="box">Thin Client (Phase 3+)</div>
+  </div>
+</div>
+
+<div class="layer l2">
+  <div class="rail">2. ORCHESTRATION LAYER</div>
+  <div class="content">
+    <div class="box"><h4>Orchestration &amp; Application Core</h4>
+      <div class="sub">Request Router, Task Planner, Tool/Function Router, Agent Manager, Memory Manager, Prompt Manager, Context Manager</div>
+      <div class="sub" style="margin-top:6px">Async event bus / message broker</div>
+    </div>
+    <div class="box"><h4>Parallelism &amp; Execution Manager</h4>
+      <div class="sub">Concurrent task distribution, queueing, retry (invoked by Task Planner, not a peer brain)</div>
+    </div>
+  </div>
+</div>
+
+<div class="layer l3">
+  <div class="rail">3. AGENT &amp; WORKFLOW LAYER</div>
+  <div class="content">
+    <div class="box">Research / Code / Doc / Note / Automation agents</div>
+    <div class="box">Multi-agent workflows: RAG, code-assist, design/eng, data analysis, custom</div>
+  </div>
+</div>
+
+<div class="layer l4">
+  <div class="rail">4. TOOLS &amp; INTEGRATIONS</div>
+  <div class="content">
+    <div class="box new"><h4>MCP client <span class="newtag">NEW</span></h4>
+      <div class="sub">Lives in Tool/Function Router. Discovers &amp; calls MCP servers via standard protocol (tools/resources/prompts)</div>
+    </div>
+    <div class="box new"><h4>MCP server registry <span class="newtag">NEW</span></h4>
+      <div class="sub">Manifest of running MCP servers + capabilities, for dynamic discovery</div>
+    </div>
+    <div class="box new"><h4>MCP servers <span class="newtag">NEW</span></h4>
+      <div class="sub">Git, GitHub/GitLab, filesystem, web search, Notion, Obsidian, OneNote, VS Code — one server per integration, replacing bespoke adapters</div>
+    </div>
+    <div class="box">Core tools (non-MCP fallback): shell, calculator, direct file system</div>
+  </div>
+</div>
+
+<div class="layer l5">
+  <div class="rail">5. MEMORY &amp; KNOWLEDGE LAYER</div>
+  <div class="content">
+    <div class="box">Short-term memory (context buffer)</div>
+    <div class="box">Long-term memory (facts, decisions, preferences)</div>
+    <div class="box">RAG / knowledge base: vector DB, graph DB, relational DB</div>
+    <div class="box">Local indexes: code, document, note, hardware/project</div>
+  </div>
+</div>
+
+<div class="layer l6">
+  <div class="rail">6. MODEL LAYER (model-agnostic)</div>
+  <div class="content">
+    <div class="box">Model registry, router, capability profiler, load balancer, fallback manager, quant/runtime manager</div>
+    <div class="box">Runtimes: Ollama, llama.cpp, vLLM (local) → LM Studio, TGI (LAN) → OpenAI, Anthropic, Google (cloud, optional)</div>
+    <div class="box">Device layer: local GPU (RTX 5060/workstation), other devices (Phase 4)</div>
+  </div>
+</div>
+
+<div class="layer l7">
+  <div class="rail">7. HARDWARE INTEGRATION LAYER</div>
+  <div class="content">
+    <div class="box">System info, sensors/telemetry, actuation/control, data acquisition, safety &amp; permissions</div>
+    <div class="box">Protocols: USB, CAN, I2C, SPI, UART, Modbus, Ethernet, OPC UA</div>
+    <div class="box sub">Note: confirm this layer is in scope — looks robotics/IoT-oriented rather than coding-assistant-oriented</div>
+  </div>
+</div>
+
+<div class="layer l8">
+  <div class="rail">8. INFRASTRUCTURE LAYER</div>
+  <div class="content">
+    <div class="box">Config &amp; secrets, logging/observability, backup/snapshots, update/versioning, plugin manager, health monitor</div>
+    <div class="box">Deployment topologies: single machine (Phase 1) → workstation (Phase 3) → multi-GPU (Phase 4) → distributed (future)</div>
+  </div>
+</div>
+
+<div class="legend">
+  Red dashed outline = new MCP components added to layer 4. MCP client sits inside orchestration's tool router; MCP servers replace the old bespoke "App Integrations" plug-ins one-for-one, so adding a new integration = pointing at a new MCP server instead of writing a custom adapter.
+</div>
+
+</body>
+</html>
